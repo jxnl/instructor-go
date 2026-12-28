@@ -211,6 +211,10 @@ func (i *InstructorOpenAI) chatJSON(ctx context.Context, request *openai.ChatCom
 		return "", nil, err
 	}
 
+	if len(resp.Choices) == 0 {
+		return "", nilOpenaiRespWithUsage(&resp), errors.New("received no choices from model, expected at least 1")
+	}
+
 	text := resp.Choices[0].Message.Content
 
 	// Check for empty response - this can happen when the API doesn't support
@@ -237,6 +241,10 @@ func (i *InstructorOpenAI) chatJSONSchema(ctx context.Context, request *openai.C
 	resp, err := i.Client.CreateChatCompletion(ctx, *request)
 	if err != nil {
 		return "", nil, err
+	}
+
+	if len(resp.Choices) == 0 {
+		return "", nilOpenaiRespWithUsage(&resp), errors.New("received no choices from model, expected at least 1")
 	}
 
 	text := resp.Choices[0].Message.Content
